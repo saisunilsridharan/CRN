@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CNR — Computer Network Reconnaissance</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════ HEADER -->
+<header>
+    <div class="header-logo">
+        <!-- CNR Radar Icon -->
+        <svg class="cnr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+            <rect width="40" height="40" rx="8" fill="#020817"/>
+            <!-- Radar rings -->
+            <circle cx="20" cy="20" r="15" fill="none" stroke="#00d084" stroke-width="1" opacity="0.3"/>
+            <circle cx="20" cy="20" r="10" fill="none" stroke="#00d084" stroke-width="1" opacity="0.45"/>
+            <circle cx="20" cy="20" r="5"  fill="none" stroke="#00d084" stroke-width="1" opacity="0.65"/>
+            <!-- Cross-hairs -->
+            <line x1="5"  y1="20" x2="35" y2="20" stroke="#00d084" stroke-width="0.6" opacity="0.25"/>
+            <line x1="20" y1="5"  x2="20" y2="35" stroke="#00d084" stroke-width="0.6" opacity="0.25"/>
+            <!-- Sweep sector -->
+            <path d="M20,20 L30.6,9.4 A15,15 0 0,1 35,20 Z" fill="#00d084" opacity="0.22"/>
+            <path d="M20,20 L35,20 A15,15 0 0,0 30.6,9.4 Z" fill="#00d084" opacity="0.07"/>
+            <!-- Target blip -->
+            <circle cx="29.5" cy="10.5" r="2.2" fill="#00ff99" opacity="0.95"/>
+            <circle cx="29.5" cy="10.5" r="1.1" fill="#fff" opacity="0.85"/>
+            <!-- Center pivot -->
+            <circle cx="20" cy="20" r="2.8" fill="#00d084"/>
+            <circle cx="20" cy="20" r="1.4" fill="#00ff99"/>
+        </svg>
+        <div class="header-brand">
+            <h1>CNR</h1>
+            <span class="brand-tagline">Computer Network Reconnaissance</span>
+        </div>
+    </div>
+    <div class="header-spacer"></div>
+    <nav>
+        <button class="nav-btn active"  onclick="showTab('scanner', event)">Scanner</button>
+        <button class="nav-btn"         onclick="showTab('monitor', event)">Monitor</button>
+        <button class="nav-btn"         onclick="showTab('network', event)">Network</button>
+        <button class="nav-btn"         onclick="showTab('agent',   event)">AI Agent</button>
+    </nav>
+</header>
+
+<main>
+
+<!-- ══════════════════════════════════════════════ SCANNER TAB -->
+<div id="tab-scanner" class="tab-content">
+
+    <!-- New Scan form -->
+    <section>
+        <div class="scan-form-section">
+            <h2>New Scan</h2>
+            <form id="scanForm">
+                <div class="form-row">
+                    <div class="form-group" style="flex:2;min-width:220px">
+                        <label for="targets">Targets</label>
+                        <input type="text" id="targets" placeholder="192.168.1.1, 10.0.0.0/24, example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="ports">Ports</label>
+                        <input type="text" id="ports" value="1-1024" placeholder="80,443 or 1-1024">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="scanType">Scan Type</label>
+                        <select id="scanType">
+                            <option value="tcp_connect">TCP Connect</option>
+                            <option value="syn">SYN (requires admin)</option>
+                            <option value="udp">UDP</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="sourceInterface">Interface</label>
+                        <select id="sourceInterface">
+                            <option value="">Auto (default)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="concurrency">Concurrency</label>
+                        <input type="number" id="concurrency" value="256" min="1" max="10000">
+                    </div>
+                    <div class="form-group">
+                        <label for="timeout">Timeout (ms)</label>
+                        <input type="number" id="timeout" value="3000" min="100" max="30000">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="serviceDetection" checked> Service Detection
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="osDetection"> OS Detection
+                    </label>
+                </div>
+                <div class="form-row btn-row">
+                    <button type="submit" id="scanBtn">Start Scan</button>
+                    <button type="button" id="stopBtn" class="btn-danger hidden" onclick="stopScanClick()">Stop Scan</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Progress -->
+    <section id="progressSection" class="hidden">
+        <div class="scan-form-section">
+            <h2>Scan Progress</h2>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar">
+                    <span id="progressText">0%</span>
+                </div>
+            </div>
+            <div id="eventLog" class="event-log"></div>
+        </div>
+    </section>
+
+    <!-- Host summary -->
+    <section id="resultsSummarySection" class="hidden">
+        <div class="results-header">
+            <h2 style="margin-bottom:0">Results</h2>
+            <div class="results-header-actions">
+                <button class="btn-export btn-small" onclick="exportSummaryJSON()">Export JSON</button>
+                <button class="btn-export btn-small" onclick="exportSummaryCSV()">Export CSV</button>
+            </div>
+        </div>
+        <div class="results-controls">
+            <input type="text" id="filterInput" placeholder="Filter by IP or hostname…">
+            <span id="resultsSummary"></span>
+        </div>
+        <div class="table-wrap">
+        <table id="summaryTable">
+            <thead><tr>
+                <th data-sort="address"   data-context="summary" class="sortable">Host / IP</th>
+                <th data-sort="hostname"  data-context="summary" class="sortable">Hostname</th>
+                <th data-sort="openPorts" data-context="summary" class="sortable">Open Ports</th>
+                <th>Scanned Range</th>
+                <th data-sort="status"   data-context="summary" class="sortable">Status</th>
+                <th>Actions</th>
+            </tr></thead>
+            <tbody id="summaryBody"></tbody>
+        </table>
+        </div>
+    </section>
+
+    <!-- Host detail -->
+    <section id="hostDetailSection" class="hidden">
+        <div class="detail-back-row">
+            <button class="btn-back btn-small" onclick="backToSummary('scanner')">← Back</button>
+            <h2 id="hostDetailTitle" style="margin-bottom:0">Host Details</h2>
+        </div>
+        <div id="hostDetailInfo" class="detail-info"></div>
+        <div class="results-header">
+            <h3>Ports</h3>
+            <div class="results-header-actions">
+                <button class="btn-export btn-small" onclick="exportHostJSON()">Export JSON</button>
+                <button class="btn-export btn-small" onclick="exportHostCSV()">Export CSV</button>
+            </div>
+        </div>
+        <div class="table-wrap">
+        <table id="hostPortsTable">
+            <thead><tr>
+                <th data-sort="port"     data-context="detail" class="sortable">Port</th>
+                <th data-sort="protocol" data-context="detail" class="sortable">Protocol</th>
+                <th data-sort="state"    data-context="detail" class="sortable">State</th>
+                <th data-sort="service"  data-context="detail" class="sortable">Service</th>
+                <th data-sort="version"  data-context="detail" class="sortable">Version</th>
+                <th>Info</th>
+            </tr></thead>
+            <tbody id="hostPortsBody"></tbody>
+        </table>
+        </div>
+    </section>
+</div>
+
+<!-- ══════════════════════════════════════════════ MONITOR TAB -->
+<div id="tab-monitor" class="tab-content hidden">
+    <section>
+        <div class="monitor-header">
+            <h2 style="margin-bottom:0">All Scans</h2>
+            <button onclick="refreshMonitor()" class="btn-ghost btn-small">Refresh</button>
+        </div>
+        <div id="monitorList"></div>
+    </section>
+
+    <section id="scanDetailPanel" class="hidden">
+        <div class="detail-header">
+            <h2 id="detailTitle">Scan Details</h2>
+            <div>
+                <button id="detailStopBtn" class="btn-danger btn-small hidden" onclick="stopFromMonitor()">Stop</button>
+                <button onclick="closeDetail()" class="btn-ghost btn-small">Close</button>
+            </div>
+        </div>
+        <div id="detailInfo" class="detail-info"></div>
+        <div id="detailEventLog" class="event-log" style="margin-bottom:16px"></div>
+
+        <!-- Monitor summary -->
+        <div id="monitorResultsSummarySection" class="hidden">
+            <div class="results-header">
+                <h3>Scanned Results</h3>
+                <div class="results-header-actions">
+                    <button class="btn-export btn-small" onclick="exportSummaryJSON('monitor')">Export JSON</button>
+                    <button class="btn-export btn-small" onclick="exportSummaryCSV('monitor')">Export CSV</button>
+                </div>
+            </div>
+            <div class="table-wrap">
+            <table id="monitorSummaryTable">
+                <thead><tr>
+                    <th data-sort="address"   data-context="monitorSummary" class="sortable">Host / IP</th>
+                    <th data-sort="hostname"  data-context="monitorSummary" class="sortable">Hostname</th>
+                    <th data-sort="openPorts" data-context="monitorSummary" class="sortable">Open Ports</th>
+                    <th>Scanned Range</th>
+                    <th data-sort="status"   data-context="monitorSummary" class="sortable">Status</th>
+                    <th>Actions</th>
+                </tr></thead>
+                <tbody id="monitorSummaryBody"></tbody>
+            </table>
+            </div>
+        </div>
+
+        <!-- Monitor host detail -->
+        <div id="monitorHostDetailSection" class="hidden">
+            <div class="detail-back-row">
+                <button class="btn-back btn-small" onclick="backToSummary('monitor')">← Back</button>
+                <h3 id="monitorHostDetailTitle" style="margin-bottom:0">Host Details</h3>
+            </div>
+            <div id="monitorHostDetailInfo" class="detail-info"></div>
+            <div class="results-header">
+                <h3>Ports</h3>
+                <div class="results-header-actions">
+                    <button class="btn-export btn-small" onclick="exportHostJSON('monitor')">Export JSON</button>
+                    <button class="btn-export btn-small" onclick="exportHostCSV('monitor')">Export CSV</button>
+                </div>
+            </div>
+            <div class="table-wrap">
+            <table id="monitorHostPortsTable">
+                <thead><tr>
+                    <th data-sort="port"     data-context="monitorDetail" class="sortable">Port</th>
+                    <th data-sort="protocol" data-context="monitorDetail" class="sortable">Protocol</th>
+                    <th data-sort="state"    data-context="monitorDetail" class="sortable">State</th>
+                    <th data-sort="service"  data-context="monitorDetail" class="sortable">Service</th>
+                    <th data-sort="version"  data-context="monitorDetail" class="sortable">Version</th>
+                    <th>Info</th>
+                </tr></thead>
+                <tbody id="monitorHostPortsBody"></tbody>
+            </table>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- ══════════════════════════════════════════════ NETWORK TAB -->
+<div id="tab-network" class="tab-content hidden">
+    <section>
+        <div class="monitor-header">
+            <h2 style="margin-bottom:0">Network Information</h2>
+            <button onclick="loadNetworkInfo()" class="btn-ghost btn-small">Refresh</button>
+        </div>
+        <div id="networkDashboard">
+            <div style="color:var(--text-secondary);font-size:13px;padding:20px;text-align:center">
+                Loading network information…
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Network Tools</h2>
+        <div class="net-tools-grid">
+            <!-- Ping -->
+            <div class="tool-card">
+                <div class="tool-card-header">
+                    <h3>Ping</h3>
+                    <span class="tool-desc">Test reachability and latency</span>
+                </div>
+                <div class="tool-inputs">
+                    <div class="form-group">
+                        <label for="pingTarget">Target</label>
+                        <input type="text" id="pingTarget" placeholder="google.com or 8.8.8.8">
+                    </div>
+                    <div class="form-group">
+                        <label for="pingCount">Count (1–10)</label>
+                        <input type="number" id="pingCount" value="4" min="1" max="10">
+                    </div>
+                </div>
+                <button id="pingBtn" onclick="runPing()">Run Ping</button>
+                <div id="pingResult" class="tool-result hidden"></div>
+            </div>
+
+            <!-- DNS Resolve -->
+            <div class="tool-card">
+                <div class="tool-card-header">
+                    <h3>DNS Resolve</h3>
+                    <span class="tool-desc">Look up IP addresses for a hostname</span>
+                </div>
+                <div class="tool-inputs">
+                    <div class="form-group">
+                        <label for="dnsHostname">Hostname</label>
+                        <input type="text" id="dnsHostname" placeholder="github.com">
+                    </div>
+                </div>
+                <button id="dnsBtn" onclick="runDnsResolve()">Resolve</button>
+                <div id="dnsResult" class="tool-result hidden"></div>
+            </div>
+
+            <!-- Traceroute -->
+            <div class="tool-card">
+                <div class="tool-card-header">
+                    <h3>Traceroute</h3>
+                    <span class="tool-desc">Trace the path packets take to a host</span>
+                </div>
+                <div class="tool-inputs">
+                    <div class="form-group">
+                        <label for="traceTarget">Target</label>
+                        <input type="text" id="traceTarget" placeholder="1.1.1.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="traceMaxHops">Max Hops</label>
+                        <input type="number" id="traceMaxHops" value="30" min="1" max="30">
+                    </div>
+                </div>
+                <button id="traceBtn" onclick="runTraceroute()">Trace</button>
+                <div id="traceResult" class="tool-result hidden"></div>
+            </div>
+
+            <!-- Speed Test -->
+            <div class="tool-card">
+                <div class="tool-card-header">
+                    <h3>Speed Test</h3>
+                    <span class="tool-desc">Measure download speed via Cloudflare</span>
+                </div>
+                <div class="tool-inputs">
+                    <span style="color:var(--text-muted);font-size:12px">
+                        Downloads a 10 MB test file to measure throughput.
+                    </span>
+                </div>
+                <button id="speedBtn" onclick="runSpeedTest()">Run Speed Test</button>
+                <div id="speedResult" class="tool-result hidden"></div>
+            </div>
+
+            <!-- Network Device Discovery -->
+            <div class="tool-card" style="grid-column: 1 / -1">
+                <div class="tool-card-header">
+                    <h3>Network Device Discovery</h3>
+                    <span class="tool-desc">Find every device on your local network — IP, MAC, hostname &amp; vendor (NetCut-style ARP scan)</span>
+                </div>
+                <div class="tool-inputs" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+                    <div class="form-group" style="flex:1;min-width:180px">
+                        <label for="discoverSubnet">Subnet (auto-detected)</label>
+                        <div style="display:flex;gap:6px">
+                            <input type="text" id="discoverSubnet" placeholder="e.g. 192.168.1" style="flex:1">
+                            <select id="discoverSubnetSelect" onchange="onSubnetSelectChange()" style="max-width:160px">
+                                <option value="">Auto-detect</option>
+                            </select>
+                        </div>
+                    </div>
+                    <span style="color:var(--text-muted);font-size:12px;padding-bottom:6px">
+                        Scans /24. Change subnet if wrong adapter is chosen.
+                    </span>
+                </div>
+                <button id="discoverBtn" onclick="runDeviceDiscovery()">Scan Network</button>
+                <div id="discoverResult" class="tool-result hidden"></div>
+            </div>
+
+            <!-- TLS Certificate -->
+            <div class="tool-card" style="grid-column: 1 / -1">
+                <div class="tool-card-header">
+                    <h3>TLS Certificate Inspector</h3>
+                    <span class="tool-desc">View X.509 certificate chain, validity, SANs, fingerprints &amp; more</span>
+                </div>
+                <div class="tool-inputs" style="display:flex;gap:12px;flex-wrap:wrap">
+                    <div class="form-group" style="flex:2;min-width:200px">
+                        <label for="certHost">Host</label>
+                        <input type="text" id="certHost" placeholder="github.com">
+                    </div>
+                    <div class="form-group" style="max-width:120px">
+                        <label for="certPort">Port</label>
+                        <input type="number" id="certPort" value="443" min="1" max="65535">
+                    </div>
+                </div>
+                <button id="certBtn" onclick="runCertCheck()">Inspect Certificate</button>
+                <div id="certResult" class="tool-result hidden" style="max-height:600px"></div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- ══════════════════════════════════════════════ AI AGENT TAB -->
+<div id="tab-agent" class="tab-content hidden">
+
+    <!-- ── AI Configuration ─────────────────────────────────── -->
+    <section class="agent-config-section">
+        <div class="agent-config-header">
+            <h2 style="margin-bottom:0">AI Configuration</h2>
+            <button class="btn-ghost btn-small" onclick="toggleAgentConfig(this)">Hide</button>
+        </div>
+        <div id="agentConfigPanel">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="agentBackend">Backend</label>
+                    <select id="agentBackend" onchange="onBackendChange()">
+                        <option value="claude">Claude (Anthropic)</option>
+                        <option value="openrouter">OpenRouter</option>
+                        <option value="ollama">Ollama (Local)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="agentModel">Model</label>
+                    <input type="text" id="agentModel" placeholder="claude-sonnet-4-6">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group" id="apiKeyGroup">
+                    <div class="api-key-label-row">
+                        <label for="agentApiKey">API Key</label>
+                        <span id="apiKeyStatus" class="api-key-saved hidden">
+                            <span class="api-key-saved-dot"></span> Key saved
+                        </span>
+                    </div>
+                    <input type="password" id="agentApiKey" placeholder="Paste your API key…">
+                </div>
+                <div class="form-group hidden" id="ollamaUrlGroup">
+                    <label for="agentOllamaUrl">Ollama URL</label>
+                    <input type="text" id="agentOllamaUrl" placeholder="http://localhost:11434">
+                </div>
+                <div class="form-group">
+                    <label for="agentToolMode">Tool Mode</label>
+                    <select id="agentToolMode">
+                        <option value="native">Native — Claude / GPT-4o / Gemini…</option>
+                        <option value="prompt">Prompt-based — Gemma, Llama, free models…</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row btn-row" style="align-items:center;gap:14px">
+                <button onclick="saveAgentConfig()">Save Configuration</button>
+                <span id="agentConfigStatus" class="agent-config-status"></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Chat ─────────────────────────────────────────────── -->
+    <section class="chat-section"
+             id="chatSection"
+             ondragover="onChatDragOver(event)"
+             ondragleave="onChatDragLeave(event)"
+             ondrop="onChatDrop(event)">
+
+        <!-- Header -->
+        <div class="chat-header">
+            <h2 style="margin:0">
+                <span style="font-size:16px">⬡</span> AI Agent
+            </h2>
+            <div class="chat-header-actions">
+                <button class="btn-icon" onclick="clearChat()" title="Clear conversation">🗑</button>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        <div id="chatMessages" class="chat-messages">
+            <div class="chat-message assistant-msg">
+                <div class="chat-avatar">AI</div>
+                <div class="chat-bubble">
+                    <div class="chat-text">
+                        Hello! I'm the <strong>CNR AI Agent</strong> — your Computer Network Reconnaissance assistant. I can scan hosts, discover LAN devices, ping targets, resolve DNS, inspect TLS certificates, and run full network diagnostics — all in plain English.<br><br>
+                        You can also <strong>attach files</strong> (scan reports, logs, JSON exports) using the 📎 button below, and I'll analyse them for you.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- File attachment chips (shown when files are attached) -->
+        <div id="fileAttachmentZone" class="file-attachment-zone hidden">
+            <div class="file-attach-header">
+                <span class="file-attach-label">Attached files</span>
+                <span class="file-attach-hint">— content will be sent to the AI with your next message</span>
+            </div>
+            <div id="fileChipList" class="file-chip-list"></div>
+        </div>
+
+        <!-- Input area -->
+        <div class="chat-input-area">
+            <div class="chat-input-row">
+                <!-- Attach file button -->
+                <label class="btn-attach-file" title="Attach file (.json .csv .txt .log .xml)">
+                    📎
+                    <input type="file" id="fileInput"
+                           accept=".json,.csv,.txt,.log,.xml,.crn,.gcrn"
+                           multiple
+                           onchange="handleFileInputChange(event)">
+                </label>
+
+                <textarea
+                    id="chatInput"
+                    class="chat-input"
+                    placeholder="Ask me to scan a host, analyse a report, ping a target… (Enter to send, Shift+Enter for newline)"
+                    rows="2"
+                    onkeydown="onChatKeyDown(event)"
+                    oninput="autoResizeTextarea(this)"
+                ></textarea>
+
+                <button id="chatSendBtn" class="chat-send-btn" onclick="sendChatMessage()">Send</button>
+            </div>
+        </div>
+
+        <!-- Drag-drop overlay -->
+        <div id="fileDropOverlay" class="file-drop-overlay hidden">
+            Drop files to attach &amp; analyse
+        </div>
+    </section>
+</div>
+
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>

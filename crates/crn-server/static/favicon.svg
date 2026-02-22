@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Background -->
+  <rect width="32" height="32" rx="6" fill="#020817"/>
+  <!-- Radar rings -->
+  <circle cx="16" cy="16" r="12" fill="none" stroke="#00d084" stroke-width="0.9" opacity="0.35"/>
+  <circle cx="16" cy="16" r="8"  fill="none" stroke="#00d084" stroke-width="0.9" opacity="0.5"/>
+  <circle cx="16" cy="16" r="4"  fill="none" stroke="#00d084" stroke-width="0.9" opacity="0.7"/>
+  <!-- Cross-hairs -->
+  <line x1="4"  y1="16" x2="28" y2="16" stroke="#00d084" stroke-width="0.5" opacity="0.3"/>
+  <line x1="16" y1="4"  x2="16" y2="28" stroke="#00d084" stroke-width="0.5" opacity="0.3"/>
+  <!-- Radar sweep sector (NE quadrant, ~60°) -->
+  <path d="M16,16 L24.5,7.5 A12,12 0 0,1 28,16 Z" fill="#00d084" opacity="0.2"/>
+  <!-- Sweep trail -->
+  <path d="M16,16 L28,16 A12,12 0 0,0 24.5,7.5 Z" fill="#00d084" opacity="0.06"/>
+  <!-- Target blip on ring -->
+  <circle cx="23.5" cy="8.5" r="1.8" fill="#00ff99" opacity="0.95"/>
+  <circle cx="23.5" cy="8.5" r="0.9" fill="#fff" opacity="0.9"/>
+  <!-- Center pivot -->
+  <circle cx="16" cy="16" r="2.2" fill="#00d084"/>
+  <circle cx="16" cy="16" r="1.1" fill="#00ff99"/>
+</svg>

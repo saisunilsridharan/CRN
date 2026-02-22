@@ -1,0 +1,202 @@
+[[probes]]
+name = "NULL"
+protocol = "tcp"
+send = ""
+rarity = 1
+ports = []
+
+[[probes.matches]]
+service = "ssh"
+pattern = "^SSH-([\\d.]+)-(.+)"
+version_group = 1
+product_group = 2
+
+[[probes.matches]]
+service = "ftp"
+pattern = "^220[\\s-](.+)"
+product_group = 1
+
+[[probes.matches]]
+service = "smtp"
+pattern = "^220[\\s-](.+?)\\s"
+product_group = 1
+
+[[probes.matches]]
+service = "pop3"
+pattern = "^\\+OK (.+)"
+product_group = 1
+
+[[probes.matches]]
+service = "imap"
+pattern = "^\\* OK (.+)"
+product_group = 1
+
+[[probes.matches]]
+service = "mysql"
+pattern = "mysql|MariaDB"
+
+[[probes.matches]]
+service = "redis"
+pattern = "^-ERR|^\\+PONG|^\\$"
+
+[[probes.matches]]
+service = "mongodb"
+pattern = "mongodb|mongod"
+
+[[probes.matches]]
+service = "postgresql"
+pattern = "PostgreSQL|psql"
+
+[[probes]]
+name = "GetRequest"
+protocol = "tcp"
+send = "GET / HTTP/1.0\\r\\n\\r\\n"
+rarity = 1
+ports = [80, 443, 8080, 8443, 8000, 8888, 3000, 5000, 9090]
+
+[[probes.matches]]
+service = "http"
+pattern = "Server: ([^\\r\\n]+)"
+product_group = 1
+
+[[probes.matches]]
+service = "http"
+pattern = "^HTTP/1\\.[01] (\\d{3})"
+version_group = 1
+
+[[probes]]
+name = "HTTPOptions"
+protocol = "tcp"
+send = "OPTIONS / HTTP/1.0\\r\\n\\r\\n"
+rarity = 3
+ports = [80, 443, 8080]
+
+[[probes.matches]]
+service = "http"
+pattern = "Server: ([^\\r\\n]+)"
+product_group = 1
+
+[[probes]]
+name = "SSLSessionReq"
+protocol = "tcp"
+send = ""
+rarity = 2
+ports = [443, 8443, 993, 995, 465, 636]
+
+[[probes.matches]]
+service = "ssl/https"
+pattern = "."
+
+[[probes]]
+name = "SMBProgNeg"
+protocol = "tcp"
+send = ""
+rarity = 3
+ports = [445, 139]
+
+[[probes.matches]]
+service = "microsoft-ds"
+pattern = "SMB|\\xffSMB"
+
+[[probes]]
+name = "RDPProbe"
+protocol = "tcp"
+send = ""
+rarity = 3
+ports = [3389]
+
+[[probes.matches]]
+service = "ms-wbt-server"
+pattern = "."
+
+[[probes]]
+name = "MySQLGreeting"
+protocol = "tcp"
+send = ""
+rarity = 2
+ports = [3306]
+
+[[probes.matches]]
+service = "mysql"
+pattern = "([\\d.]+)-?(MariaDB)?"
+version_group = 1
+product_group = 2
+
+[[probes]]
+name = "RedisInfo"
+protocol = "tcp"
+send = "INFO\\r\\n"
+rarity = 2
+ports = [6379]
+
+[[probes.matches]]
+service = "redis"
+pattern = "redis_version:([\\d.]+)"
+version_group = 1
+
+[[probes]]
+name = "PostgreSQLStartup"
+protocol = "tcp"
+send = ""
+rarity = 2
+ports = [5432]
+
+[[probes.matches]]
+service = "postgresql"
+pattern = "PostgreSQL"
+
+[[probes]]
+name = "TelnetProbe"
+protocol = "tcp"
+send = ""
+rarity = 2
+ports = [23]
+
+[[probes.matches]]
+service = "telnet"
+pattern = "\\xff[\\xfb\\xfd\\xfe]|login:"
+
+[[probes]]
+name = "DNSVersion"
+protocol = "tcp"
+send = ""
+rarity = 3
+ports = [53]
+
+[[probes.matches]]
+service = "dns"
+pattern = "."
+
+[[probes]]
+name = "LDAPSearch"
+protocol = "tcp"
+send = ""
+rarity = 3
+ports = [389, 636]
+
+[[probes.matches]]
+service = "ldap"
+pattern = "."
+
+[[probes]]
+name = "VNCProbe"
+protocol = "tcp"
+send = ""
+rarity = 2
+ports = [5900, 5901]
+
+[[probes.matches]]
+service = "vnc"
+pattern = "^RFB (\\d+\\.\\d+)"
+version_group = 1
+
+[[probes]]
+name = "MongoDBQuery"
+protocol = "tcp"
+send = ""
+rarity = 3
+ports = [27017]
+
+[[probes.matches]]
+service = "mongodb"
+pattern = "."

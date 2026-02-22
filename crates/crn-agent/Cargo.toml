@@ -1,0 +1,42 @@
+[package]
+name = "crn-agent"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "crn-agent"
+path = "src/main.rs"
+
+[dependencies]
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+# HTTP client (rustls-tls avoids OpenSSL issues on Windows GNU)
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+
+# CLI argument parsing
+clap = { version = "4", features = ["derive"] }
+
+# Interactive REPL
+rustyline = "14"
+
+# UUID generation for tool call IDs
+uuid = { workspace = true }
+
+# Terminal colors
+colored = "2.1"
+
+# Error handling
+anyhow = "1"
+
+# TOML config
+toml = "0.8"
+
+# Platform dirs for config file location
+dirs = "5"
+
+# Async trait support
+async-trait = "0.1"

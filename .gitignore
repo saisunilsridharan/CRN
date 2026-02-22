@@ -1,0 +1,13 @@
+/target
+*.a
+*.def
+Cargo.lock
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude
+PROGRESS.md

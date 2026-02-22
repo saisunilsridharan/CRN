@@ -1,0 +1,30 @@
+[scan]
+default_ports = "1-1024"
+timeout_ms = 800
+connect_timeout_ms = 800
+concurrency = 1024
+max_retries = 1
+default_scan_type = "tcp_connect"
+service_detection = true
+os_detection = false
+
+[server]
+bind = "127.0.0.1"
+port = 8080
+cors_origins = ["http://localhost:8080"]
+
+[profiles.quick]
+ports = "21-23,25,53,80,110,143,443,993,995,3306,3389,5432,8080,8443"
+timeout_ms = 500
+concurrency = 2048
+service_detection = false
+
+[profiles.full]
+ports = "1-65535"
+timeout_ms = 1500
+concurrency = 512
+service_detection = true
+os_detection = true
+
+[logging]
+level = "info"
